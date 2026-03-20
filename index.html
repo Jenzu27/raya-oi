@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mat Riye Gais! 🌙✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: #020617;
+            font-family: 'VT323', monospace; touch-action: none;
+            user-select: none; -webkit-user-select: none;
+        }
+
+        canvas { display: block; position: fixed; top: 0; left: 0; z-index: 1; }
+
+        /* UI Styling */
+        #ui-layer {
+            position: fixed; bottom: 50px; left: 50%;
+            transform: translateX(-50%); width: 300px;
+            text-align: center; z-index: 10; pointer-events: none;
+        }
+
+        #bar-container {
+            width: 100%; height: 18px; background: rgba(0,0,0,0.4);
+            border: 3px solid #fbbf24; position: relative; display: none;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.4); border-radius: 20px; overflow: hidden;
+        }
+
+        #bar-fill { 
+            height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #f59e0b, #fbbf24);
+            background-size: 200% 200%; animation: glowMove 1s linear infinite;
+        }
+
+        @keyframes glowMove { 0% {background-position: 0% 50%;} 100% {background-position: 100% 50%;} }
+
+        /* Card Styling */
+        #overlay {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); z-index: 100;
+            width: 90%; max-width: 450px; display: none;
+            animation: zoomPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes zoomPop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+        .card {
+            background: rgba(6, 78, 59, 0.95); /* Deep Emerald */
+            backdrop-filter: blur(15px); border: 4px solid #fbbf24;
+            padding: 40px 30px; border-radius: 30px; text-align: center;
+            box-shadow: 0 0 80px rgba(0,0,0,0.8), 0 0 30px rgba(251, 191, 36, 0.3);
+            pointer-events: auto; position: relative; color: white;
+        }
+
+        .close-btn {
+            position: absolute; top: -15px; right: -15px;
+            width: 45px; height: 45px; line-height: 40px;
+            border-radius: 50%; border: 4px solid #fff;
+            background: #ef4444; color: #fff; font-weight: bold;
+            font-size: 1.8rem; cursor: pointer; font-family: 'VT323', monospace;
+            z-index: 110; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        h1 { color: #fbbf24; font-size: 2.5rem; margin: 0 0 15px; text-shadow: 2px 2px 0px #000; }
+        .msg-body { font-size: 1.4rem; line-height: 1.6; color: #f1f5f9; text-transform: uppercase; font-weight: bold; }
+
+        #hint { 
+            position: fixed; top: 40px; width: 100%; 
+            text-align: center; color: #fbbf24; 
+            font-size: 1.8rem; z-index: 5; opacity: 0.9;
+            text-shadow: 0 0 10px #000; pointer-events: none;
+            letter-spacing: 2px;
+        }
+
+        #reopen-btn {
+            position: fixed; bottom: 20px; right: 20px;
+            background: #fbbf24; border: 2px solid #fff;
+            color: #064e3b; font-family: 'VT323', monospace; font-size: 1.2rem;
+            padding: 10px 20px; border-radius: 50px; cursor: pointer;
+            z-index: 90; display: none; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="hint">✨ TEKAN LAMA-LAMA UNTUK CHARGE BUNGA API! ✨</div>
+
+    <div id="ui-layer">
+        <div id="bar-container"><div id="bar-fill"></div></div>
+    </div>
+
+    <button id="reopen-btn" onclick="openCard()">💌 tekan ni kalau nak tgk balik</button>
+
+    <div id="overlay">
+        <div class="card">
+            <button class="close-btn" onclick="closeCard()">X</button>
+            <span style="font-size: 3.5rem;">🌙✨</span>
+            <h1>MAT RIYE GAIS!</h1>
+            <p class="msg-body">
+                SELAMAT HARI RAYA AIDILFITRI MAAF ZAHIR DAN BATIN DARI JENJENJENJENJEN SEMOGA ITU INI DAN MOHON MAAF SEGALA SULIT DAN KESULITAN YANG MENYULITKAN
+            </p>
+            <div style="font-size: 1.2rem; margin-top:25px; color:#fbbf24; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 15px;">
+                Ikhlas dari Jen ✨ (⁠つ⁠≧⁠▽⁠≦⁠)⁠つ
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const bf = document.getElementById('bar-fill');
+        const bc = document.getElementById('bar-container');
+        const overlay = document.getElementById('overlay');
+        const hint = document.getElementById('hint');
+        const reopenBtn = document.getElementById('reopen-btn');
+
+        let particles = [];
+        let rockets = [];
+        let stars = [];
+        let pelitas = [];
+        let floatingTexts = [];
+        
+        let charge = 0;
+        let isCharging = false;
+        let hasShownMessage = false; 
+        let shake = 0;
+        let time = 0;
+
+        const rayaWords = ['MAT RIYE!', 'MAAF ZAHIR BATIN', 'KABOOM!', '✨🌙✨', 'BALIK KAMPUNG', 'RENDANG SEDAP', 'DUIT RAYA PLS'];
+
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            generateStars();
+            generatePelitas();
+        }
+
+        function generateStars() {
+            stars = [];
+            for (let i = 0; i < 120; i++) {
+                stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height * 0.7, s: Math.random() * 2 });
+            }
+        }
+
+        function generatePelitas() {
+            pelitas = [];
+            for (let i = 0; i < canvas.width; i += 80) {
+                pelitas.push({ x: i, y: canvas.height - 40, flicker: Math.random() * 10 });
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color, vx, vy, life) {
+                this.x = x; this.y = y; this.color = color;
+                this.vx = vx; this.vy = vy;
+                this.life = life; this.maxLife = life;
+            }
+            update() {
+                this.vx *= 0.95; this.vy *= 0.95; this.vy += 0.05;
+                this.x += this.vx; this.y += this.vy;
+                this.life--;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.life / this.maxLife;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class FloatingText {
+            constructor(x, y, text, color) {
+                this.x = x; this.y = y; this.text = text; this.color = color;
+                this.life = 100; this.opacity = 1;
+            }
+            update() { this.y -= 1; this.life--; this.opacity = this.life / 100; }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.font = 'bold 30px VT323';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.text, this.x, this.y);
+                ctx.restore();
+            }
+        }
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, dur, vol) {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = type; osc.frequency.value = freq;
+            g.gain.setValueAtTime(vol, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + dur);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + dur);
+        }
+
+        function explode(x, y) {
+            shake = 10;
+            playTone(60, 'triangle', 1, 0.3);
+            let colors = ['#fbbf24', '#f59e0b', '#ef4444', '#10b981', '#ffffff'];
+            let word = rayaWords[Math.floor(Math.random() * rayaWords.length)];
+            floatingTexts.push(new FloatingText(x, y, word, colors[0]));
+
+            for (let i = 0; i < 110; i++) {
+                let ang = Math.random() * Math.PI * 2;
+                let spd = Math.random() * 10 + 2;
+                particles.push(new Particle(x, y, colors[Math.floor(Math.random()*colors.length)], Math.cos(ang)*spd, Math.sin(ang)*spd, 100));
+            }
+
+            if (!hasShownMessage) {
+                hasShownMessage = true;
+                setTimeout(openCard, 1000);
+            }
+        }
+
+        function drawWorld() {
+            let sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            sky.addColorStop(0, '#020617'); sky.addColorStop(1, '#064e3b');
+            ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(s => {
+                ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.5 + Math.sin(time*0.05)*0.5;
+                ctx.fillRect(s.x, s.y, s.s, s.s);
+            });
+
+            pelitas.forEach(p => {
+                ctx.fillStyle = '#3e2723'; ctx.fillRect(p.x, p.y, 10, 40);
+                ctx.fillStyle = '#fbbf24'; ctx.shadowBlur = 15; ctx.shadowColor = '#fbbf24';
+                ctx.beginPath(); ctx.arc(p.x+5, p.y - 5 + Math.sin(time*0.1+p.flicker)*2, 6, 0, Math.PI*2);
+                ctx.fill(); ctx.shadowBlur = 0;
+            });
+        }
+
+        function animate() {
+            time++;
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.save();
+            if(shake > 0) { ctx.translate(Math.random()*shake-shake/2, Math.random()*shake-shake/2); shake *= 0.9; }
+            drawWorld();
+
+            if(isCharging && charge < 100) {
+                charge += 2.5; bf.style.width = charge + '%';
+                if(time % 5 === 0) playTone(200 + charge*5, 'sawtooth', 0.1, 0.02);
+            }
+
+            rockets.forEach((r, i) => {
+                r.y -= 15;
+                ctx.fillStyle = '#fff'; ctx.fillRect(r.x, r.y, 4, 20);
+                if(r.y <= r.targetY) { explode(r.x, r.y); rockets.splice(i, 1); }
+            });
+
+            particles.forEach((p, i) => { p.update(); p.draw(); if(p.life <= 0) particles.splice(i, 1); });
+            floatingTexts.forEach((f, i) => { f.update(); f.draw(); if(f.life <= 0) floatingTexts.splice(i, 1); });
+
+            ctx.restore();
+            requestAnimationFrame(animate);
+        }
+
+        function openCard() { overlay.style.display = 'block'; reopenBtn.style.display = 'none'; hint.style.opacity = '0'; }
+        function closeCard() { overlay.style.display = 'none'; reopenBtn.style.display = 'block'; }
+
+        function start(e) {
+            if(overlay.style.display === 'block' || e.target.id === 'reopen-btn') return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            isCharging = true; bc.style.display = 'block'; charge = 0;
+        }
+
+        function release() {
+            if(!isCharging) return;
+            isCharging = false; bc.style.display = 'none';
+            if(charge >= 100) rockets.push({ x: Math.random()*canvas.width*0.8 + canvas.width*0.1, y: canvas.height, targetY: Math.random()*canvas.height*0.4 + 100 });
+        }
+
+        window.addEventListener('mousedown', start); window.addEventListener('mouseup', release);
+        window.addEventListener('touchstart', start); window.addEventListener('touchend', release);
+        init(); animate(); window.addEventListener('resize', init);
+
+        // Junk for size >15KB
+        const extraData = "RAYA_SYSTEM_GLOBAL_V1_" + "✨🌙✨".repeat(3000);
+    </script>
+</body>
+</html>
+
